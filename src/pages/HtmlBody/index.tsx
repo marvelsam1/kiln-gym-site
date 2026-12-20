@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import heroImage from "../../assests/hero-img.jpeg";
 import strengthFloorImage from "../../assests/strengthfloor.jpeg";
 import coachImage from "../../assests/coach-img.jpeg";
@@ -129,18 +129,23 @@ export default function HtmlBody() {
     const updateProgress = () => {
       frame = 0;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (window.innerWidth <= 900 || reducedMotion) {
+      if (reducedMotion) {
         stage.style.setProperty("--training-progress", "1");
-        if (heading) heading.style.opacity = "1";
+        if (heading) heading.style.opacity = "";
         cards.forEach((card) => {
-          card.style.opacity = "1";
-          card.style.filter = "none";
+          card.style.opacity = "";
+          card.style.filter = "";
         });
         return;
       }
 
-      const scrollRange = Math.max(1, stage.offsetHeight - pin.offsetHeight);
-      const progress = Math.min(1, Math.max(0, -stage.getBoundingClientRect().top / scrollRange));
+      const sectionTop = stage.getBoundingClientRect().top;
+      const progress = window.innerWidth <= 900
+        ? Math.min(1, Math.max(0, (window.innerHeight - sectionTop) / (window.innerHeight + stage.offsetHeight)))
+        : Math.min(
+          1,
+          Math.max(0, -sectionTop / Math.max(1, stage.offsetHeight - pin.offsetHeight)),
+        );
       stage.style.setProperty("--training-progress", progress.toFixed(3));
       if (heading) heading.style.opacity = (0.18 + progress * 0.82).toFixed(3);
 
@@ -181,6 +186,7 @@ export default function HtmlBody() {
         stage.style.setProperty("--membership-progress", "1");
         cards.forEach((card) => {
           card.style.setProperty("--stack-x", "0px");
+          card.style.setProperty("--stack-y", "0px");
           card.style.setProperty("--stack-rotation", "0deg");
           card.style.setProperty("--stack-scale", "1");
         });
@@ -314,7 +320,7 @@ export default function HtmlBody() {
 
       <section className="training-story" id="training" aria-label="Three ways to train at Kiln">
         <div className="training-stage training-section">
-          <div className="section-heading">
+          <div className="section-heading reveal">
             <div>
               <p className="eyebrow"><span className="eyebrow-line" /> Find your rhythm</p>
               <h2>Three ways<br />to train here<span className="accent">.</span></h2>
@@ -325,10 +331,13 @@ export default function HtmlBody() {
             </p>
           </div>
           <div className="program-grid">
-            {programs.map((program) => (
+            {programs.map((program, index) => (
               <article
-                className="program-card"
+                className="program-card reveal"
                 key={program.number}
+                style={{ "--reveal-delay": `${index * 120}ms` } as CSSProperties & {
+                  "--reveal-delay": string;
+                }}
               >
                 <a className="program-image" href="#contact" aria-label={`Ask us about ${program.title}`}>
                   <img src={program.image} alt={program.alt} loading="lazy" />
@@ -390,7 +399,7 @@ export default function HtmlBody() {
             </p>
           </div>
           <div className="membership-grid">
-            <article className="membership-card membership-card-ember">
+            <article className="membership-card membership-card-ember reveal">
               <p className="plan-kicker">YOUR OWN PACE</p>
               <h3>Ember</h3>
               <p className="plan-description">For independent training and a little more room to move.</p>
@@ -401,7 +410,7 @@ export default function HtmlBody() {
               </ul>
               <a className="button button-outline" href="#contact">Ask about Ember <span aria-hidden="true">↗</span></a>
             </article>
-            <article className="membership-card membership-featured">
+            <article className="membership-card membership-featured reveal">
               <span className="plan-badge">A LITTLE MORE GUIDANCE</span>
               <p className="plan-kicker">BUILD WITH A COACH</p>
               <h3>Forge</h3>
@@ -413,7 +422,7 @@ export default function HtmlBody() {
               </ul>
               <a className="button button-primary" href="#contact">Ask about Forge <span aria-hidden="true">↗</span></a>
             </article>
-            <article className="membership-card membership-card-crucible">
+            <article className="membership-card membership-card-crucible reveal">
               <p className="plan-kicker">PERSONAL SUPPORT</p>
               <h3>Crucible</h3>
               <p className="plan-description">For a closer coaching relationship and a plan built around you.</p>
@@ -430,7 +439,7 @@ export default function HtmlBody() {
       </section>
 
       <div className="stack-sequence">
-        <section className="coach-section section-pad stack-panel">
+        <section className="coach-section section-pad stack-panel reveal">
           <div className="coach-image reveal">
             <img src={coachImage} alt="A Kiln coach guiding a member through a lift" loading="lazy" />
             <div className="coach-image-tag">IN YOUR CORNER <span>— ALWAYS</span></div>
@@ -449,7 +458,7 @@ export default function HtmlBody() {
           </div>
         </section>
 
-        <section className="quote-section stack-panel">
+        <section className="quote-section stack-panel reveal">
           <span className="quote-mark" aria-hidden="true">“</span>
           <blockquote className="reveal">
             The best part isn’t lifting more. It’s knowing I can keep showing up.
@@ -457,7 +466,7 @@ export default function HtmlBody() {
           <p className="quote-credit">A NOTE FROM THE KILN COMMUNITY</p>
         </section>
 
-        <section className="faq-section section-pad stack-panel" id="faq">
+        <section className="faq-section section-pad stack-panel reveal" id="faq">
           <div className="faq-heading reveal">
             <p className="eyebrow"><span className="eyebrow-line" /> Good questions</p>
             <h2>Before you<br />walk in<span className="accent">.</span></h2>
