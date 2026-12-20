@@ -199,28 +199,84 @@ export default function HtmlBody() {
           card.style.setProperty("--stack-y", "0px");
           card.style.setProperty("--stack-rotation", "0deg");
           card.style.setProperty("--stack-scale", "1");
+          card.style.opacity = "";
+          card.style.pointerEvents = "";
+          card.style.zIndex = "";
+          card.inert = false;
         });
         return;
       }
 
       if (window.innerWidth <= 640) {
-        const centerCard = cards[Math.floor(cards.length / 2)];
-        const center = centerCard
-          ? centerCard.offsetTop + centerCard.offsetHeight / 2
-          : grid.clientHeight / 2;
-        const start = window.innerHeight - center;
-        const gridTop = grid.getBoundingClientRect().top;
-        const progress = Math.min(1, Math.max(0, (start - gridTop) / Math.max(1, grid.offsetHeight + start)));
+        const heading = pin.querySelector<HTMLElement>(".section-heading");
+        const pinStyle = window.getComputedStyle(pin);
+        const headingStyle = heading ? window.getComputedStyle(heading) : null;
+        const gridStartOffset =
+          pin.clientTop +
+          Number.parseFloat(pinStyle.paddingTop) +
+          (heading?.offsetHeight ?? 0) +
+          Number.parseFloat(headingStyle?.marginBottom ?? "0");
+        const gridStart = pin.getBoundingClientRect().top + window.scrollY + gridStartOffset;
+        const scrollRange = Math.max(1, pin.offsetHeight - gridStartOffset - grid.offsetHeight);
+        const progress = Math.min(1, Math.max(0, (window.scrollY - gridStart) / scrollRange));
+        const cardHeight = cards[0]?.offsetHeight ?? grid.clientHeight;
+        const topOffset = 14 + (cardHeight - grid.clientHeight) / 2;
+        const bottomOffset = (grid.clientHeight - cardHeight) / 2 - 14;
+        const interpolate = (value: number, start: number, end: number) => {
+          const progress = Math.min(1, Math.max(0, (value - start) / (end - start)));
+          return progress * progress * (3 - 2 * progress);
+        };
+        let topCardOffset = -8;
+        let bottomCardOffset = 0;
+
+        if (progress >= 0.02 && progress < 0.1) {
+          topCardOffset = -8 + (topOffset + 8) * interpolate(progress, 0.02, 0.1);
+        } else if (progress < 0.34) {
+          topCardOffset = topOffset;
+        } else if (progress < 0.4) {
+          topCardOffset = topOffset - (grid.clientHeight + cardHeight) * interpolate(progress, 0.34, 0.4);
+        } else {
+          topCardOffset = topOffset - grid.clientHeight - cardHeight;
+        }
+
+        if (progress < 0.02) {
+          bottomCardOffset = 8;
+        } else if (progress >= 0.52 && progress < 0.62) {
+          bottomCardOffset = bottomOffset * interpolate(progress, 0.52, 0.62);
+        } else if (progress < 0.52) {
+          bottomCardOffset = 8;
+        } else if (progress < 0.86) {
+          bottomCardOffset = bottomOffset;
+        } else if (progress < 0.93) {
+          bottomCardOffset = bottomOffset + (grid.clientHeight + cardHeight) * interpolate(progress, 0.86, 0.93);
+        } else {
+          bottomCardOffset = bottomOffset + grid.clientHeight + cardHeight;
+        }
+
         stage.style.setProperty("--membership-progress", progress.toFixed(3));
-        cards.forEach((card, index) => {
-          const distanceToCenter = center - (card.offsetTop + card.offsetHeight / 2);
-          const rotation = (index - 1) * 3 * (1 - progress);
-          const scale = 0.94 + progress * 0.06;
+        cards[0]?.style.setProperty("--stack-y", `${Math.round(topCardOffset)}px`);
+        cards[1]?.style.setProperty("--stack-y", "0px");
+        cards[2]?.style.setProperty("--stack-y", `${Math.round(bottomCardOffset)}px`);
+        cards.forEach((card) => {
           card.style.setProperty("--stack-x", "0px");
-          card.style.setProperty("--stack-y", `${Math.round(distanceToCenter * (1 - progress))}px`);
-          card.style.setProperty("--stack-rotation", `${rotation.toFixed(2)}deg`);
-          card.style.setProperty("--stack-scale", scale.toFixed(3));
+          card.style.setProperty("--stack-rotation", "0deg");
+          card.style.setProperty("--stack-scale", "1");
         });
+
+        if (cards[0] && cards[1] && cards[2]) {
+          const topActive = progress < 0.4;
+          const bottomActive = progress >= 0.52 && progress < 0.93;
+          const visibleCard = topActive ? 0 : bottomActive ? 2 : 1;
+          cards[0].style.zIndex = topActive ? "3" : "1";
+          cards[1].style.zIndex = topActive || bottomActive ? "2" : "3";
+          cards[2].style.zIndex = bottomActive ? "3" : "1";
+          cards.forEach((card, index) => {
+            const isVisible = progress < 0.02 || index === visibleCard;
+            card.style.opacity = isVisible ? "1" : "0";
+            card.style.pointerEvents = isVisible ? "auto" : "none";
+            card.inert = !isVisible;
+          });
+        }
         return;
       }
 
@@ -231,6 +287,10 @@ export default function HtmlBody() {
           card.style.setProperty("--stack-y", "0px");
           card.style.setProperty("--stack-rotation", "0deg");
           card.style.setProperty("--stack-scale", "1");
+          card.style.opacity = "";
+          card.style.pointerEvents = "";
+          card.style.zIndex = "";
+          card.inert = false;
         });
         return;
       }
@@ -247,6 +307,10 @@ export default function HtmlBody() {
         card.style.setProperty("--stack-x", `${Math.round(distanceToCenter * (1 - progress))}px`);
         card.style.setProperty("--stack-rotation", `${rotation.toFixed(2)}deg`);
         card.style.setProperty("--stack-scale", scale.toFixed(3));
+        card.style.opacity = "";
+        card.style.pointerEvents = "";
+        card.style.zIndex = "";
+        card.inert = false;
       });
     };
     const scheduleUpdate = () => {
@@ -441,7 +505,7 @@ export default function HtmlBody() {
             </p>
           </div>
           <div className="membership-grid">
-            <article className="membership-card membership-card-ember reveal">
+            <article className="membership-card membership-card-ember">
               <p className="plan-kicker">YOUR OWN PACE</p>
               <h3>Ember</h3>
               <p className="plan-description">For independent training and a little more room to move.</p>
@@ -452,7 +516,7 @@ export default function HtmlBody() {
               </ul>
               <a className="button button-outline" href="#contact">Ask about Ember <span aria-hidden="true">↗</span></a>
             </article>
-            <article className="membership-card membership-featured reveal">
+            <article className="membership-card membership-featured">
               <span className="plan-badge">A LITTLE MORE GUIDANCE</span>
               <p className="plan-kicker">BUILD WITH A COACH</p>
               <h3>Forge</h3>
@@ -464,7 +528,7 @@ export default function HtmlBody() {
               </ul>
               <a className="button button-primary" href="#contact">Ask about Forge <span aria-hidden="true">↗</span></a>
             </article>
-            <article className="membership-card membership-card-crucible reveal">
+            <article className="membership-card membership-card-crucible">
               <p className="plan-kicker">PERSONAL SUPPORT</p>
               <h3>Crucible</h3>
               <p className="plan-description">For a closer coaching relationship and a plan built around you.</p>
