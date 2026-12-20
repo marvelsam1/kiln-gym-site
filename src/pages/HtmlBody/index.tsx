@@ -139,6 +139,16 @@ export default function HtmlBody() {
         return;
       }
 
+      if (window.innerWidth <= 640) {
+        stage.style.setProperty("--training-progress", "1");
+        if (heading) heading.style.opacity = "";
+        cards.forEach((card) => {
+          card.style.opacity = "";
+          card.style.filter = "";
+        });
+        return;
+      }
+
       const sectionTop = stage.getBoundingClientRect().top;
       const progress = window.innerWidth <= 900
         ? Math.min(1, Math.max(0, (window.innerHeight - sectionTop) / (window.innerHeight + stage.offsetHeight)))
@@ -182,7 +192,39 @@ export default function HtmlBody() {
     const updateProgress = () => {
       frame = 0;
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (window.innerWidth <= 900 || reducedMotion) {
+      if (reducedMotion) {
+        stage.style.setProperty("--membership-progress", "1");
+        cards.forEach((card) => {
+          card.style.setProperty("--stack-x", "0px");
+          card.style.setProperty("--stack-y", "0px");
+          card.style.setProperty("--stack-rotation", "0deg");
+          card.style.setProperty("--stack-scale", "1");
+        });
+        return;
+      }
+
+      if (window.innerWidth <= 640) {
+        const centerCard = cards[Math.floor(cards.length / 2)];
+        const center = centerCard
+          ? centerCard.offsetTop + centerCard.offsetHeight / 2
+          : grid.clientHeight / 2;
+        const start = window.innerHeight - center;
+        const gridTop = grid.getBoundingClientRect().top;
+        const progress = Math.min(1, Math.max(0, (start - gridTop) / Math.max(1, grid.offsetHeight + start)));
+        stage.style.setProperty("--membership-progress", progress.toFixed(3));
+        cards.forEach((card, index) => {
+          const distanceToCenter = center - (card.offsetTop + card.offsetHeight / 2);
+          const rotation = (index - 1) * 3 * (1 - progress);
+          const scale = 0.94 + progress * 0.06;
+          card.style.setProperty("--stack-x", "0px");
+          card.style.setProperty("--stack-y", `${Math.round(distanceToCenter * (1 - progress))}px`);
+          card.style.setProperty("--stack-rotation", `${rotation.toFixed(2)}deg`);
+          card.style.setProperty("--stack-scale", scale.toFixed(3));
+        });
+        return;
+      }
+
+      if (window.innerWidth <= 900) {
         stage.style.setProperty("--membership-progress", "1");
         cards.forEach((card) => {
           card.style.setProperty("--stack-x", "0px");
