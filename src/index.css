@@ -1446,16 +1446,17 @@ blockquote {
   .stack-sequence > .stack-panel {
     position: sticky;
     top: 0;
-    height: 100svh;
+    height: auto;
     min-height: 100svh;
-    max-height: 100svh;
-    overflow-y: auto;
-    overscroll-behavior-y: auto;
+    max-height: none;
+    overflow: visible;
     border-radius: 18px 18px 0 0;
     box-shadow: 0 -18px 48px rgb(0 0 0 / 24%);
   }
 
   .stack-sequence > .stack-panel:nth-child(1) {
+    position: relative;
+    top: auto;
     margin-bottom: 12svh;
   }
 
@@ -1472,12 +1473,7 @@ blockquote {
   }
 
   .membership-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .membership-card:last-child {
-    grid-column: span 2;
-    min-height: 350px;
+    grid-template-columns: 1fr;
   }
 
   .faq-section {
@@ -1720,55 +1716,55 @@ blockquote {
 
   .space-pin {
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(112px, 20svh) minmax(0, 1fr);
+    grid-template-rows: auto auto;
     min-height: 0;
   }
 
   .space-photo {
-    height: auto;
-    min-height: 0;
+    height: clamp(260px, 42svh, 380px);
+    min-height: 260px;
   }
 
   .space-copy {
     align-self: stretch;
-    padding: 0.65rem var(--page-gutter) 0.75rem;
-    overflow: hidden;
+    padding: 1.25rem var(--page-gutter) 1.5rem;
+    overflow: visible;
   }
 
   .space-copy h2 {
-    margin-bottom: 0.55rem;
-    font-size: clamp(2.8rem, 13vw, 4rem);
+    margin-bottom: 0.8rem;
+    font-size: clamp(3rem, 15vw, 4.5rem);
     line-height: 0.9;
   }
 
   .space-copy .eyebrow {
     gap: 0.5rem;
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.65rem;
     font-size: 0.64rem;
   }
 
   .space-copy > p:not(.eyebrow) {
-    margin-bottom: 0.5rem;
-    font-size: 0.9rem;
-    line-height: 1.32;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    line-height: 1.5;
   }
 
   .space-details {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.85rem;
   }
 
   .space-details > div {
     gap: 0.65rem;
-    padding: 0.34rem 0;
-    font-size: 0.86rem;
+    padding: 0.55rem 0;
+    font-size: 0.95rem;
   }
 
   .space-details strong {
-    font-size: 0.74rem;
+    font-size: 0.8rem;
   }
 
   .space-copy .text-link {
-    font-size: 0.88rem;
+    font-size: 1rem;
   }
 
   .coach-copy h2 {
@@ -1903,15 +1899,25 @@ blockquote {
   }
 
   .stack-sequence > .stack-panel {
-    position: relative;
-    top: auto;
+    position: sticky;
+    top: 0;
     height: auto;
-    min-height: 0;
+    min-height: 100svh;
     max-height: none;
     margin-bottom: 0;
     overflow: visible;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  .stack-sequence > .stack-panel:nth-child(1) {
+    position: relative;
+    top: auto;
+    margin-bottom: 12svh;
+  }
+
+  .membership-card:last-child {
+    grid-column: auto;
   }
 
   .training-story,
